@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Classement</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#111;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+h1{
+    color:orange;
+}
+
+.podium{
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    margin:30px 0;
+    gap:20px;
+}
+
+.place{
+    padding:15px;
+    border-radius:10px;
+    width:100px;
+    font-weight:bold;
+}
+
+.first{
+    background:gold;
+    color:black;
+    height:150px;
+}
+
+.second{
+    background:silver;
+    color:black;
+    height:120px;
+}
+
+.third{
+    background:#cd7f32;
+    color:black;
+    height:100px;
+}
+
+.table{
+    max-width:400px;
+    margin:auto;
+    background:#1c1c1c;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    border-bottom:1px solid #333;
+}
+
+.row.header{
+    background:black;
+    color:orange;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏆 Classement</h1>
+
+<a href="index.html">
+<button style="background:orange;padding:10px;border:none;border-radius:5px;">⬅ Retour</button>
+</a>
+
+<div class="podium" id="podium"></div>
+
+<div class="table" id="table"></div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")||"[]");
+let matches = JSON.parse(localStorage.getItem("matches")||"[]");
+
+let stats = players.map(()=>0);
+
+matches.forEach(m=>{
+    if(m.s1==null) return;
+    let w = m.s1>m.s2 ? m.p1 : m.p2;
+    stats[w]++;
+});
+
+let rank = players.map((p,i)=>({
+    name:p,
+    pts:stats[i]
+})).sort((a,b)=>b.pts-a.pts);
+
+/* PODIUM */
+let podiumHTML="";
+
+if(rank[1]){
+    podiumHTML += `<div class="place second">🥈<br>${rank[1].name}<br>${rank[1].pts} pts</div>`;
+}
+
+if(rank[0]){
+    podiumHTML += `<div class="place first">🥇<br>${rank[0].name}<br>${rank[0].pts} pts</div>`;
+}
+
+if(rank[2]){
+    podiumHTML += `<div class="place third">🥉<br>${rank[2].name}<br>${rank[2].pts} pts</div>`;
+}
+
+document.getElementById("podium").innerHTML = podiumHTML;
+
+/* TABLEAU */
+let tableHTML = `
+<div class="row header">
+    <div>#</div>
+    <div>Nom</div>
+    <div>Pts</div>
+</div>
+`;
+
+rank.forEach((r,i)=>{
+    tableHTML += `
+    <div class="row">
+        <div>${i+1}</div>
+        <div>${r.name}</div>
+        <div>${r.pts}</div>
+    </div>
+    `;
+});
+
+document.getElementById("table").innerHTML = tableHTML;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Joueurs</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f5f5f5;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:#ff9800;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+input{
+    padding:10px;
+    width:65%;
+}
+
+button{
+    padding:10px;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.add{
+    background:#4CAF50;
+    color:white;
+}
+
+.delete{
+    background:#f44336;
+    color:white;
+}
+
+.back{
+    background:#555;
+    color:white;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+    padding:8px;
+    background:#eee;
+    border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>👥 Joueurs</h1>
+
+<div class="container">
+
+<a href="index.html"><button class="back">⬅ Retour</button></a>
+
+<br><br>
+
+<input id="nom" placeholder="Nom joueur">
+<button class="add" onclick="addPlayer()">Ajouter</button>
+
+<ul id="liste"></ul>
+
+</div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")||"[]");
+
+function addPlayer(){
+    let n=document.getElementById("nom").value.trim();
+    if(!n) return;
+
+    players.push(n);
+    save();
+    document.getElementById("nom").value="";
+    render();
+}
+
+function deletePlayer(i){
+    if(!confirm("Supprimer ce joueur ?")) return;
+
+    players.splice(i,1);
+
+    // supprimer aussi les matchs liés
+    let matches = JSON.parse(localStorage.getItem("matches")||"[]");
+    matches = matches.filter(m => m.p1!=i && m.p2!=i);
+
+    // corriger index joueurs
+    matches.forEach(m=>{
+        if(m.p1>i) m.p1--;
+        if(m.p2>i) m.p2--;
+    });
+
+    localStorage.setItem("matches",JSON.stringify(matches));
+
+    save();
+    render();
+}
+
+function render(){
+    document.getElementById("liste").innerHTML=
+        players.map((p,i)=>`
+        <li>
+            ${p}
+            <button class="delete" onclick="deletePlayer(${i})">❌</button>
+        </li>
+        `).join("");
+}
+
+function save(){
+    localStorage.setItem("players",JSON.stringify(players));
+}
+
+render();
+</script>
+
+</body>
+</html>

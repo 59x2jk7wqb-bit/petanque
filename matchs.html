@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Matchs PRO</title>
+
+<style>
+body{font-family:Arial;background:#111;color:white;padding:20px;}
+h1{text-align:center;color:orange;}
+
+select, input{
+padding:8px;
+margin:5px;
+background:#222;
+color:white;
+border:none;
+}
+
+button{
+padding:8px;
+margin:5px;
+background:orange;
+border:none;
+cursor:pointer;
+}
+
+.player{
+background:#1c1c1c;
+margin:15px auto;
+padding:15px;
+border-radius:10px;
+max-width:600px;
+}
+
+.match{
+background:#222;
+padding:10px;
+margin:5px 0;
+border-radius:5px;
+}
+
+.win{color:#4CAF50;font-weight:bold;}
+.lose{color:#f44336;font-weight:bold;}
+.pending{color:#aaa;}
+
+.terrain-buttons button{
+background:#333;
+color:white;
+}
+
+.terrain-buttons button:hover{
+background:orange;
+color:black;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Matchs (Version Pro)</h1>
+
+<a href="index.html">
+<button>⬅ Retour</button>
+</a>
+
+<br>
+
+<select id="filter"></select>
+
+<div id="list"></div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")||"[]");
+let matches = JSON.parse(localStorage.getItem("matches")||"[]");
+
+let terrains = ["1","2","3","4","5"]; // modifie si besoin
+
+/* MENU */
+let select=document.getElementById("filter");
+select.innerHTML="<option value='all'>Tous les joueurs</option>";
+players.forEach((p,i)=>{
+select.innerHTML+=`<option value="${i}">${p}</option>`;
+});
+
+select.onchange=render;
+
+function setTerrain(i,t){
+matches[i].terrain=t;
+save();
+render();
+}
+
+function setScore(i){
+let s1=document.getElementById("s1_"+i).value;
+let s2=document.getElementById("s2_"+i).value;
+
+if(s1===""||s2==="") return;
+
+matches[i].s1=parseInt(s1);
+matches[i].s2=parseInt(s2);
+
+save();
+render();
+}
+
+function render(){
+
+let filter=document.getElementById("filter").value;
+let html="";
+
+players.forEach((p,index)=>{
+
+if(filter!="all" && filter!=index) return;
+
+html+=`<div class="player"><h2>${p}</h2>`;
+
+matches.forEach((m,i)=>{
+if(m.p1!==index && m.p2!==index) return;
+
+let opponent = m.p1===index ? players[m.p2] : players[m.p1];
+
+let resultClass="pending";
+let resultText="À jouer";
+
+if(m.s1!=null){
+let isWin = (m.s1>m.s2 && m.p1===index) || (m.s2>m.s1 && m.p2===index);
+resultClass = isWin ? "win" : "lose";
+resultText = m.s1+" - "+m.s2;
+}
+
+html+=`
+<div class="match">
+
+<b>🆚 ${opponent}</b><br>
+
+📍 Terrain : ${m.terrain || "Non choisi"}<br>
+
+<div class="terrain-buttons">
+${terrains.map(t=>`<button onclick="setTerrain(${i},'${t}')">${t}</button>`).join("")}
+</div>
+
+<input id="s1_${i}" placeholder="Score 1" size="3">
+<input id="s2_${i}" placeholder="Score 2" size="3">
+<button onclick="setScore(${i})">OK</button>
+
+<div class="${resultClass}">${resultText}</div>
+
+</div>`;
+});
+
+html+="</div>";
+});
+
+document.getElementById("list").innerHTML=html;
+}
+
+function save(){
+localStorage.setItem("matches",JSON.stringify(matches));
+}
+
+render();
+</script>
+
+</body>
+</html>

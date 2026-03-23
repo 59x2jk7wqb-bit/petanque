@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Stats</title>
+
+<style>
+body{font-family:Arial;background:#111;color:white;padding:20px;}
+h1{text-align:center;color:orange;}
+
+.card{
+background:#222;
+padding:10px;
+margin:10px;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📊 Statistiques</h1>
+
+<a href="index.html"><button style="background:orange">⬅ Retour</button></a>
+
+<div id="stats"></div>
+
+<script>
+let players = JSON.parse(localStorage.getItem("players")||"[]");
+let matches = JSON.parse(localStorage.getItem("matches")||"[]");
+
+let statsHTML="";
+
+players.forEach((p,i)=>{
+
+let win=0,lose=0;
+let terrains={};
+
+matches.forEach(m=>{
+if(m.s1==null || m.terrain==null)return;
+
+if(m.p1!=i && m.p2!=i)return;
+
+let isWin = (m.s1>m.s2 && m.p1==i) || (m.s2>m.s1 && m.p2==i);
+
+if(!terrains[m.terrain]) terrains[m.terrain]={win:0,lose:0};
+
+if(isWin){
+win++;
+terrains[m.terrain].win++;
+}else{
+lose++;
+terrains[m.terrain].lose++;
+}
+});
+
+let total=win+lose;
+let percent= total? Math.round((win/total)*100):0;
+
+let best="",worst="";
+let max=0,min=999;
+
+for(let t in terrains){
+let w=terrains[t].win;
+let l=terrains[t].lose;
+
+if(w>max){max=w;best=t;}
+if(l>0 && l<min){min=l;worst=t;}
+}
+
+statsHTML+=`
+<div class="card">
+<b>${p}</b><br>
+Victoires: ${win} / Défaites: ${lose}<br>
+% victoire: ${percent}%<br>
+Terrain favori: ${best}<br>
+Terrain difficile: ${worst}
+</div>`;
+});
+
+document.getElementById("stats").innerHTML=statsHTML;
+</script>
+
+</body>
+</html>
